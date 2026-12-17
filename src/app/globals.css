@@ -1,0 +1,33 @@
+:root { --kth-blue: #004791; --ink: #1d1d1b; --line: #d0d0d0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #f6f6f6; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+header.bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+header.bar nav { display: flex; gap: 1rem; align-items: center; }
+a { color: var(--kth-blue); }
+h1 { font-size: 1.5rem; margin: 0; }
+button, .btn { font: inherit; padding: .5rem 1rem; border: 1px solid var(--kth-blue); background: var(--kth-blue); color: #fff; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
+button.secondary, .btn.secondary { background: #fff; color: var(--kth-blue); }
+input[type=date], input[type=month], input[type=file] { font: inherit; padding: .4rem; }
+form.inline { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 2rem; text-align: center; }
+.card .label { font-size: 1rem; color: #555; margin: .25rem 0 0; }
+.card .date { font-size: 1.25rem; margin-bottom: 1rem; }
+.card .code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 5rem; letter-spacing: .08em; font-weight: 700; margin: 1rem 0; }
+.card dl { display: grid; grid-template-columns: auto auto; justify-content: center; gap: .25rem 1.5rem; margin: 1rem 0 0; font-size: 1.25rem; text-align: left; }
+.card dt { color: #555; }
+.card dd { margin: 0; font-weight: 600; }
+table.list { width: 100%; border-collapse: collapse; background: #fff; }
+table.list th, table.list td { border-bottom: 1px solid var(--line); padding: .4rem .6rem; text-align: left; }
+table.list td.code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 700; }
+.notice { padding: .75rem 1rem; border-radius: 4px; margin: 1rem 0; }
+.notice.ok { background: #e6f4ea; border: 1px solid #9bd1a8; }
+.notice.err { background: #fdecea; border: 1px solid #e3a09a; }
+.muted { color: #666; }
+@media print {
+  body { background: #fff; }
+  .noprint { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .card { border: 0; }
+  .card .code { font-size: 7rem; }
+}

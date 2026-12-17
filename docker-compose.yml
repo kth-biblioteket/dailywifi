@@ -1,0 +1,37 @@
+# Produktion: bakom Traefik på det delade nätverket apps-net.
+# Förutsättningar på servern:
+#   - nätverket apps-net finns (docker network create apps-net)
+#   - .env bredvid denna fil med DOMAIN_NAME, PATHPREFIX, REPO_TYPE, TZ
+#   - dailywifi.env bredvid denna fil (kopiera dailywifi.env.example)
+# Start / efter ny image:  docker compose up -d
+# (Databasschemat skapas av appen själv vid första starten.)
+
+services:
+  dailywifi:
+    container_name: dailywifi
+    image: ghcr.io/kth-biblioteket/dailywifi:${REPO_TYPE}
+    restart: always
+    environment:
+      TZ: ${TZ}
+      # Måste matcha BASE_PATH som bilden byggdes med och Traefik-prefixet nedan.
+      BASE_PATH: ${PATHPREFIX}
+    env_file:
+      - dailywifi.env
+    volumes:
+      - persistent-dailywifi:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dailywifi.rule=Host(`${DOMAIN_NAME}`) && PathPrefix(`${PATHPREFIX}`)"
+      - "traefik.http.routers.dailywifi.entrypoints=websecure"
+      - "traefik.http.routers.dailywifi.tls=true"
+      - "traefik.http.routers.dailywifi.tls.certresolver=myresolver"
+    networks:
+      - "apps-net"
+
+volumes:
+  persistent-dailywifi:
+    name: persistent-dailywifi
+
+networks:
+  apps-net:
+    external: true
