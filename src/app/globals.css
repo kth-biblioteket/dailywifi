@@ -34,39 +34,64 @@ a { color: var(--kth-blue); font-weight: 600; }
 h1, h2, h3 { color: var(--kth-navy); }
 code { background: var(--kth-light-blue); color: var(--kth-navy); padding: 1px 6px; border-radius: 4px; font-size: .9em; }
 
-.shell { min-height: 100vh; display: flex; flex-direction: column; }
+/* Appskalet: ljusblå meny till vänster som AdminShell i publicomtools */
+.app { display: flex; min-height: 100vh; background: #fff; }
+.side { position: sticky; top: 0; align-self: flex-start; width: 256px; flex-shrink: 0; height: 100vh; overflow-y: auto; background: var(--kth-light-blue); }
+.side-inner { display: flex; flex-direction: column; min-height: 100%; }
+.side-brand { padding: 24px 20px 20px; }
+.side-brand a { text-decoration: none; }
+.side-nav { display: flex; flex-direction: column; gap: 2px; padding: 0 12px; }
+.side-link { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; color: var(--kth-navy); text-decoration: none; font-size: 15px; font-weight: 600; }
+.side-link:hover { background: rgba(255, 255, 255, .7); }
+.side-link[aria-current="page"] { background: var(--kth-blue); color: #fff; }
+.side-spacer { flex: 1; }
+.side-user { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-top: 1px solid rgba(0, 0, 97, .15); }
+.avatar { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--kth-blue); color: #fff; font-size: 12px; font-weight: 800; }
+.side-user-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; font-size: 13.5px; color: var(--kth-navy); }
+.side-user-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-user form { margin: 0; }
+.ico { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Topplist */
-.topbar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 14px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--line-soft); }
-.topbar a { text-decoration: none; }
+.app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.app-content { flex: 1; width: 100%; max-width: 1276px; padding: 0 clamp(16px, 4vw, 48px) 56px; }
+.mobilebar { display: none; }
+.mobilebar a { text-decoration: none; }
+.menu-btn { height: 44px; width: 44px; padding: 0; justify-content: center; background: transparent; border: 0; color: var(--kth-navy); }
+.menu-btn:hover { background: rgba(255, 255, 255, .6); }
+.drawer { position: fixed; inset: 0; z-index: 40; }
+.drawer-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: rgba(0, 0, 0, .3); }
+.drawer-backdrop:hover { background: rgba(0, 0, 0, .3); }
+.drawer-panel { position: relative; width: 288px; max-width: 85%; height: 100%; overflow-y: auto; background: var(--kth-light-blue); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.drawer-close { position: absolute; right: 8px; top: 12px; width: 44px; height: 44px; padding: 0; justify-content: center; background: transparent; border: 0; color: var(--kth-navy); }
+.drawer-close:hover { background: rgba(255, 255, 255, .6); }
+
+@media (max-width: 1023px) {
+  .side { display: none; }
+  .mobilebar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 16px; background: var(--kth-light-blue); }
+}
+
 .brand { display: inline-flex; align-items: center; gap: 14px; }
 .brand img { width: 44px; height: 49px; flex-shrink: 0; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; padding-left: 14px; border-left: 1px solid rgba(0, 0, 97, .25); color: var(--kth-navy); }
 .brand-org { font-size: 13px; font-weight: 600; color: var(--kth-blue); }
-.brand-product { font-size: 18px; font-weight: 800; }
-.topbar nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; font-size: 15px; }
-.topbar nav a { color: var(--kth-navy); padding: 6px 0; border-bottom: 3px solid transparent; }
-.topbar nav a:hover { color: var(--kth-blue); }
-.topbar nav a[aria-current="page"] { border-bottom-color: var(--kth-blue); color: var(--kth-blue); }
-.topbar .who { color: var(--muted); font-size: 14px; font-weight: 600; }
-.topbar form { margin: 0; }
-button.linklike { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--kth-blue); cursor: pointer; }
-button.linklike:hover { text-decoration: underline; }
+.brand-product { font-size: 17px; font-weight: 800; }
+.brand-sub { font-size: 11.5px; font-weight: 600; color: rgba(0, 0, 97, .6); }
+button.linklike { background: none; border: 0; padding: 0; height: auto; font: inherit; font-weight: 700; color: var(--kth-blue); cursor: pointer; display: inline; text-align: left; }
+button.linklike:hover { text-decoration: underline; background: none; }
 
 /* Sandfärgat sidhuvud med KTH:s linjemönster */
-.hero { position: relative; overflow: hidden; background: var(--kth-sand); }
+.hero { position: relative; overflow: hidden; background: var(--kth-sand); margin: 0 calc(-1 * clamp(16px, 4vw, 48px)) 24px; }
 .hero-pattern { position: absolute; inset: 0 0 0 auto; height: 100%; width: 62%; color: #fff; pointer-events: none; }
-.hero-inner { position: relative; padding: 28px clamp(16px, 4vw, 48px) 30px; max-width: 1276px; }
+.hero-inner { position: relative; padding: 28px clamp(16px, 4vw, 48px) 30px; }
 .hero h1 { margin: 0; font-size: clamp(30px, 4vw, 40px); font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
 .hero .lead { margin: 8px 0 0; max-width: 720px; font-size: 15px; color: #3d4450; }
 
-.content { flex: 1; width: 100%; max-width: 1276px; padding: 28px clamp(16px, 4vw, 48px) 56px; }
 
 /* Rubrik inne på sidan: marin linje ovanför */
 .h-section { margin: 32px 0 14px; border-top: 3px solid var(--kth-navy); padding-top: 12px; font-size: 21px; font-weight: 800; line-height: 1.25; }
 
 /* Formulär och knappar */
-.controls { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-bottom: 24px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-bottom: 24px; }
 form.inline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 label { font-size: 14px; font-weight: 700; color: var(--kth-navy); display: inline-flex; gap: 8px; align-items: center; }
 input[type=date], input[type=month], input[type=file] { font: inherit; font-size: 15px; height: 38px; padding: 0 10px; border: 1px solid var(--field); border-radius: var(--radius); background: #fff; color: var(--ink); }
@@ -104,6 +129,10 @@ table.list th, table.list td { padding: 9px 14px; border-bottom: 1px solid var(-
 table.list tr:last-child td { border-bottom: 0; }
 table.list td.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 700; color: var(--kth-navy); }
 
+@media (max-width: 640px) {
+  table.list { display: block; overflow-x: auto; white-space: nowrap; }
+}
+
 /* Inloggningskort på sandbakgrund med mönster, som SignInFrame i publicomtools */
 .signin { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--kth-sand); padding: 64px 16px; }
 .signin .hero-pattern { inset: 0; width: 100%; }
@@ -112,33 +141,9 @@ table.list td.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, mono
 .signin-card h1 { margin: 0 0 8px; font-size: 24px; font-weight: 800; }
 .signin-card p { margin: 0 0 22px; color: #3d4450; }
 
-@media print {
-  @page { margin: 18mm; }
-  body { background: #fff; }
-  .noprint { display: none !important; }
-  .content { padding: 0; max-width: none; }
-  .card { border: 0; padding: 0; max-width: none; }
-  .card .code { font-size: 96px; }
-  .card dl { font-size: 26px; }
-  .card .date { font-size: 24px; }
-  table.list { border: 0; max-width: none; }
-  .h-section { margin-top: 0; }
-}
-
 /* ===== Utskriftsbladet: samma uttryck som kioskens kthb-wifi.html, tema "white" ===== */
-.print-page { height: 100vh; display: flex; flex-direction: column; background: #fff; }
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 10px clamp(12px, 3vw, 32px); background: var(--kth-light-blue); border-bottom: 1px solid var(--line); font-size: 14.5px; }
-.toolbar nav { display: flex; gap: 6px 20px; align-items: center; }
-.toolbar nav a { text-decoration: none; color: var(--kth-navy); border-bottom: 3px solid transparent; padding: 3px 0; }
-.toolbar nav a[aria-current="page"] { color: var(--kth-blue); border-bottom-color: var(--kth-blue); }
-.toolbar form { margin: 0; }
-.toolbar form.inline { gap: 8px; }
-.toolbar input[type=date], .toolbar input[type=month] { height: 34px; background: #fff; }
-.toolbar button, .toolbar .btn { height: 34px; padding: 0 14px; font-size: 14px; }
-.toolbar .spacer { flex: 1; }
-.toolbar .who { color: var(--kth-navy); font-size: 14px; font-weight: 600; }
-
-.ws-wrap { flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; background: #fff; }
+/* På skärmen visas bladet som en förhandsvisning av A4-sidan. */
+.ws-wrap { width: min(100%, 620px); aspect-ratio: 210 / 297; container-type: size; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
 .ws {
   --s: min(calc(100cqw / 1080), calc(100cqh / 2060));
   --a: #000061; --b: #004791; --cardbg: #def0ff; --cardborder: #000061; --lab: #004791; --val: #000061; --sep: rgba(0, 0, 97, .25);
@@ -189,9 +194,14 @@ table.list td.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, mono
 @media print {
   /* A4 stående, 8 mm marginal: ytan är 194 × 281 mm. Fasta mått, eftersom 100vh inte är pålitligt i utskrift. */
   @page { size: A4 portrait; margin: 8mm; }
-  html, body { height: auto; }
-  .print-page { height: auto; display: block; }
-  .print-page .ws-wrap { width: 194mm; height: 280mm; }
+  body, .app { background: #fff; }
+  .noprint, .side, .mobilebar, .drawer { display: none !important; }
+  .app { display: block; }
+  .app-content { padding: 0; max-width: none; }
+  .ws-wrap { width: 194mm; height: 280mm; border: 0; border-radius: 0; box-shadow: none; }
+  .card { border: 0; padding: 0; max-width: none; }
+  table.list { border: 0; max-width: none; }
+  .h-section { margin-top: 0; }
   .month-sheet { padding: 0; max-width: none; }
   .month-sheet .ws-logo { height: 64px; margin-bottom: 8px; }
   .month-sheet h2 { font-size: 24px; }

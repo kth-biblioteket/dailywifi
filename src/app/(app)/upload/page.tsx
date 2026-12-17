@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { recentImports, stats } from "@/lib/db";
 import { canUpload, getCurrentUser } from "@/lib/session";
-import { Shell } from "@/components/shell";
+import { PageHeader } from "@/components/shell";
 import UploadForm from "./upload-form";
 
 export const dynamic = "force-dynamic";
@@ -10,14 +10,14 @@ export const dynamic = "force-dynamic";
 export default async function UploadPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/upload");
-  const nav = { name: user.name, email: user.email, canUpload: canUpload(user) };
 
-  if (!nav.canUpload) {
+  if (!canUpload(user)) {
     return (
-      <Shell title="Ingen behörighet" user={nav} current="upload">
+      <>
+        <PageHeader title="Ingen behörighet" />
         <p className="notice err">Du har inte behörighet att ladda upp koder.</p>
         <Link href="/">Till utskriftssidan</Link>
-      </Shell>
+      </>
     );
   }
 
@@ -25,18 +25,18 @@ export default async function UploadPage() {
   const logs = recentImports(10);
 
   return (
-    <Shell
-      title="Ladda upp koder"
-      lead={
-        <>
-          Filen har en kommentarsrad som börjar med <code>#</code> och sedan en rad per dag:{" "}
-          <code>lösenord(8 tecken) löpnummer ÅÅÅÅ-MM-DD</code>. Finns datumet redan skrivs koden över.
-          Om någon rad är fel avvisas hela filen och inget sparas.
-        </>
-      }
-      user={nav}
-      current="upload"
-    >
+    <>
+      <PageHeader
+        title="Ladda upp koder"
+        lead={
+          <>
+            Filen har en kommentarsrad som börjar med <code>#</code> och sedan en rad per dag:{" "}
+            <code>lösenord(8 tecken) löpnummer ÅÅÅÅ-MM-DD</code>. Finns datumet redan skrivs koden över.
+            Om någon rad är fel avvisas hela filen och inget sparas.
+          </>
+        }
+      />
+
       <p className="muted">
         Lagrat nu: {count} koder{first ? `, ${first} till ${last}` : ""}.
       </p>
@@ -62,6 +62,6 @@ export default async function UploadPage() {
           </table>
         </>
       )}
-    </Shell>
+    </>
   );
 }
