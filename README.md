@@ -22,3 +22,7 @@ Schemat skapas av appen själv (`PRAGMA user_version`); nya steg läggs sist i `
 ## Drift
 
 Se `docker-compose.yml` och `dailywifi.env.example`. `BASE_PATH` måste vara samma vid `docker build --build-arg BASE_PATH=/dailywifi` och vid körning.
+
+## CI och driftsättning
+
+Samma upplägg som bookingtools. En push till `main` (prod, `apps.lib.kth.se`) eller `ref` (`apps-ref.lib.kth.se`) bygger och pushar `ghcr.io/kth-biblioteket/dailywifi:<gren>` och anropar sedan driftswebhooken. Repot behöver hemligheterna `DEPLOY_TOKEN` och `WEBHOOK_SECRET`. Bilden bakas med `BASE_PATH=/dailywifi`; samma värde som `PATHPREFIX` i `.env` på servern.
