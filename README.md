@@ -12,10 +12,20 @@ Stack: Next.js 16, TypeScript, Nodes inbyggda `node:sqlite` (en fil på volymen 
 
 ```bash
 npm install
-# skapa .env med DATABASE_PATH, SESSION_SECRET (minst 32 tecken) och KTH_AUTH_JWKS_URL
-npm run dev
+npm run dev     # http://localhost:3000/ (BASE_PATH är tomt lokalt)
 npm test
 ```
+
+Skapa en `.env` med:
+
+```
+DATABASE_PATH="./data/dev.db"
+SESSION_SECRET="minst-32-tecken-lokal-hemlighet-xxxxx"
+KTH_AUTH_JWKS_URL="http://localhost:9999/mrbs/.well-known/jwks.json"
+DEV_LOGIN=1
+```
+
+`DEV_LOGIN=1` ger en inloggning utan KTH (användare "Utvecklare (lokal)"): öppna `/login` så hamnar du inloggad på utskriftssidan. Den fungerar bara när Next körs i utvecklingsläge (`npm run dev`), aldrig i produktionsbilden, även om variabeln skulle sättas där. Tomt `WIFI_ALLOWED_IPS` stänger av IP-spärren i utveckling; sätt en lista för att prova spärren (skicka då `X-Forwarded-For` med curl).
 
 Schemat skapas av appen själv (`PRAGMA user_version`); nya steg läggs sist i `MIGRATIONS` i `src/lib/db.ts`. Kräver Node 22.13 eller nyare.
 
