@@ -4,7 +4,7 @@ import { getCode, listMonth } from "@/lib/db";
 import { isValidDate } from "@/lib/parse";
 import { todayStockholm } from "@/lib/dates";
 import { canUpload, getCurrentUser } from "@/lib/session";
-import { BASE_PATH } from "@/lib/http";
+import { Brand, Shell } from "@/components/shell";
 import PrintButton from "./print-button";
 
 export const dynamic = "force-dynamic";
@@ -31,19 +31,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
   const single = month ? null : getCode(date);
 
   return (
-    <main>
-      <header className="bar noprint">
-        <h1>Gäst-wifi</h1>
-        <nav>
-          <span className="muted">{user.name || user.email}</span>
-          {canUpload(user) && <Link href="/upload">Ladda upp koder</Link>}
-          <form action={`${BASE_PATH}/logout`} method="post">
-            <button className="secondary" type="submit">Logga ut</button>
-          </form>
-        </nav>
-      </header>
-
-      <div className="noprint" style={{ display: "grid", gap: ".75rem", marginBottom: "1.5rem" }}>
+    <Shell
+      title="Gäst-wifi"
+      lead={`Dagens kod till gästnätet ${NETWORK}. Välj en annan dag eller en månadslista och skriv ut.`}
+      user={{ name: user.name, email: user.email, canUpload: canUpload(user) }}
+      current="print"
+    >
+      <div className="controls noprint">
         <form className="inline" method="get">
           <label>
             Dag <input type="date" name="date" defaultValue={date} />
@@ -64,10 +58,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
           <p className="notice err">Inga koder finns för {month}.</p>
         ) : (
           <>
-            <div className="noprint" style={{ marginBottom: "1rem" }}>
-              <PrintButton />
-            </div>
-            <h2>Gäst-wifi {month} ({NETWORK}, användare {USERNAME})</h2>
+            <div className="actions noprint"><PrintButton /></div>
+            <h2 className="h-section">Gäst-wifi {month}</h2>
+            <p className="muted">Nätverk {NETWORK}, användarnamn {USERNAME}</p>
             <table className="list">
               <thead>
                 <tr><th>Datum</th><th>Lösenord</th></tr>
@@ -82,10 +75,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
         )
       ) : single ? (
         <>
-          <div className="noprint" style={{ marginBottom: "1rem" }}>
-            <PrintButton />
-          </div>
+          <div className="actions noprint"><PrintButton /></div>
           <section className="card">
+            <div className="card-brand"><Brand /></div>
             <p className="date">{longDate(date)}</p>
             <p className="label">Lösenord</p>
             <p className="code">{single.code}</p>
@@ -98,6 +90,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
       ) : (
         <p className="notice err">Ingen kod finns för {date}.</p>
       )}
-    </main>
+    </Shell>
   );
 }

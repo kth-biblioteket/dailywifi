@@ -1,7 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { recentImports, stats } from "@/lib/db";
 import { canUpload, getCurrentUser } from "@/lib/session";
+import { Shell } from "@/components/shell";
 import UploadForm from "./upload-form";
 
 export const dynamic = "force-dynamic";
@@ -9,12 +10,14 @@ export const dynamic = "force-dynamic";
 export default async function UploadPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/upload");
-  if (!canUpload(user)) {
+  const nav = { name: user.name, email: user.email, canUpload: canUpload(user) };
+
+  if (!nav.canUpload) {
     return (
-      <main>
+      <Shell title="Ingen behörighet" user={nav} current="upload">
         <p className="notice err">Du har inte behörighet att ladda upp koder.</p>
         <Link href="/">Till utskriftssidan</Link>
-      </main>
+      </Shell>
     );
   }
 
@@ -22,17 +25,18 @@ export default async function UploadPage() {
   const logs = recentImports(10);
 
   return (
-    <main>
-      <header className="bar">
-        <h1>Ladda upp koder</h1>
-        <nav><Link href="/">Till utskriftssidan</Link></nav>
-      </header>
-
-      <p>
-        Filen har en kommentarsrad som börjar med <code>#</code>, sedan en rad per dag:{" "}
-        <code>lösenord(8 tecken) löpnummer ÅÅÅÅ-MM-DD</code>. Finns datumet redan skrivs koden över.
-        Om någon rad är fel avvisas hela filen.
-      </p>
+    <Shell
+      title="Ladda upp koder"
+      lead={
+        <>
+          Filen har en kommentarsrad som börjar med <code>#</code> och sedan en rad per dag:{" "}
+          <code>lösenord(8 tecken) löpnummer ÅÅÅÅ-MM-DD</code>. Finns datumet redan skrivs koden över.
+          Om någon rad är fel avvisas hela filen och inget sparas.
+        </>
+      }
+      user={nav}
+      current="upload"
+    >
       <p className="muted">
         Lagrat nu: {count} koder{first ? `, ${first} till ${last}` : ""}.
       </p>
@@ -41,7 +45,7 @@ export default async function UploadPage() {
 
       {logs.length > 0 && (
         <>
-          <h2>Senaste uppladdningar</h2>
+          <h2 className="h-section">Senaste uppladdningar</h2>
           <table className="list">
             <thead><tr><th>När</th><th>Av</th><th>Fil</th><th>Rader</th><th>Period</th></tr></thead>
             <tbody>
@@ -58,6 +62,6 @@ export default async function UploadPage() {
           </table>
         </>
       )}
-    </main>
+    </Shell>
   );
 }
