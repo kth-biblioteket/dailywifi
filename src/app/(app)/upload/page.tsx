@@ -30,9 +30,10 @@ export default async function UploadPage() {
         title="Ladda upp koder"
         lead={
           <>
-            Filen har en kommentarsrad som börjar med <code>#</code> och sedan en rad per dag:{" "}
-            <code>lösenord(8 tecken) löpnummer ÅÅÅÅ-MM-DD</code>. Finns datumet redan skrivs koden över.
-            Om någon rad är fel avvisas hela filen och inget sparas.
+            Ladda upp en Excel-fil (<code>.xlsx</code>) med kolumnerna <code>Veckodag</code>, <code>Datum</code> och{" "}
+            <code>Lösenord</code>, eller en textfil från genereringen (<code>lösenord löpnummer ÅÅÅÅ-MM-DD</code>,
+            kommentarsrader börjar med <code>#</code>). Lösenordet ska vara 8 tecken. Finns datumet redan skrivs
+            koden över, och flera år kan ligga i samma fil. Om någon rad är fel avvisas hela filen och inget sparas.
           </>
         }
       />
@@ -51,7 +52,7 @@ export default async function UploadPage() {
             <tbody>
               {logs.map((l) => (
                 <tr key={l.id}>
-                  <td>{l.at.replace("T", " ").slice(0, 16)}</td>
+                  <td>{new Date(l.at).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" }).slice(0, 16)}</td>
                   <td>{l.by}</td>
                   <td>{l.filename}</td>
                   <td>{l.rows}</td>

@@ -8,7 +8,7 @@ export default function UploadForm() {
   return (
     <>
       <form action={action} className="inline">
-        <input type="file" name="file" accept=".txt,text/plain" required />
+        <input type="file" name="file" accept=".txt,.csv,.xlsx,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required />
         <button type="submit" disabled={pending}>{pending ? "Laddar upp…" : "Ladda upp"}</button>
       </form>
 

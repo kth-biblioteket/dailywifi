@@ -55,3 +55,40 @@ test("klient-IP räknas inifrån så att en förfalskad första post inte räkna
   assert.equal(clientIp("130.237.1.5", null, 1), "130.237.1.5");
   assert.equal(clientIp(null, "1.2.3.4", 1), "1.2.3.4");
 });
+
+test("Excel-format: veckodag, datum, lösenord med rubrik och tabb", () => {
+  const r = parseCodeFile("Veckodag\tDatum\tLösenord\nTorsdag\t2026-01-01\tabcdefgh\nFredag\t2026-01-02\tabcdefgi\n");
+  assert.equal(r.errors.length, 0);
+  assert.deepEqual(r.rows.map((x) => [x.date, x.code, x.serial]), [
+    ["2026-01-01", "abcdefgh", null],
+    ["2026-01-02", "abcdefgi", null],
+  ]);
+});
+
+test("Excel-format: semikolon, citattecken och tomma kolumner efter datan", () => {
+  const r = parseCodeFile('Veckodag;Datum;Lösenord;;\n"Torsdag";"2026-01-01";"abcdefgh";;\n;;;;\n');
+  assert.equal(r.errors.length, 0);
+  assert.equal(r.rows.length, 1);
+});
+
+test("Excel-format: rubrik på engelska och utan rubrik", () => {
+  assert.equal(parseCodeFile("Weekday\tDate\tPassword\nThursday\t2026-01-01\tabcdefgh").rows.length, 1);
+  assert.equal(parseCodeFile("Torsdag\t2026-01-01\tabcdefgh").rows.length, 1);
+});
+
+test("Excel-format: 7 tecken i lösenordet avvisas med tydligt fel", () => {
+  const r = parseCodeFile("Veckodag\tDatum\tLösenord\nTorsdag\t2026-01-01\tabcdefg");
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /exakt 8 tecken \(fick 7\)/);
+});
+
+test("Excel-format: radnumret i felet är Excel-radnumret", () => {
+  const r = parseCodeFile("Veckodag\tDatum\tLösenord\nTorsdag\t2026-01-01\tabcdefgh\nFredag\t2026-13-02\tabcdefgi");
+  assert.match(r.errors[0], /^Rad 3:/);
+});
+
+test("de två formaten kan inte blandas upp: rad utan datum ger fel", () => {
+  const r = parseCodeFile("Torsdag\t01/01/2026\tabcdefgh");
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /inget datum/);
+});
