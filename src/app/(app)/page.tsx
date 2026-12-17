@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCode, listMonth } from "@/lib/db";
+import { getCode, listMonth, years as dbYears } from "@/lib/db";
 import { isValidDate } from "@/lib/parse";
 import { todayStockholm } from "@/lib/dates";
 import { getCurrentUser } from "@/lib/session";
@@ -25,22 +25,40 @@ function longDate(date: string, locale: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+const MONTH_NAMES = Array.from({ length: 12 }, (_, i) => {
+  const name = new Intl.DateTimeFormat("sv-SE", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2000, i, 1)));
+  return name.charAt(0).toUpperCase() + name.slice(1);
+});
+
+/** Flyttar en månad (ÅÅÅÅ-MM) n steg framåt eller bakåt. */
+function shiftMonth(month: string, n: number) {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string; month?: string; layout?: string }>;
+  searchParams: Promise<{ date?: string; month?: string; y?: string; m?: string; layout?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
   const sp = await searchParams;
   const today = todayStockholm();
-  const month = sp.month && /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.month) ? sp.month : null;
+  // Månadslistan väljs med ?month=ÅÅÅÅ-MM (pilarna) eller ?y=ÅÅÅÅ&m=MM (rullgardinerna).
+  const monthParam =
+    sp.month ?? (sp.y && sp.m && /^\d{4}$/.test(sp.y) && /^\d{1,2}$/.test(sp.m) ? `${sp.y}-${sp.m.padStart(2, "0")}` : undefined);
+  const month = monthParam && /^\d{4}-(0[1-9]|1[0-2])$/.test(monthParam) ? monthParam : null;
   const date = sp.date && isValidDate(sp.date) ? sp.date : today;
 
   const rows = month ? listMonth(month) : [];
   const single = month ? null : getCode(date);
   const hasSomethingToPrint = month ? rows.length > 0 : !!single;
+  // Rullgardinerna visar vald månad, annars dagens. Åren är de som har koder, plus det valda året.
+  const shownMonth = month ?? date.slice(0, 7);
+  const yearOptions = [...new Set([...dbYears(), shownMonth.slice(0, 4)])].sort();
 
   return (
     <>
@@ -56,8 +74,18 @@ export default async function Page({
         </form>
         <form className="inline" method="get">
           <label>
-            Månadslista <input type="month" name="month" defaultValue={month ?? today.slice(0, 7)} />
+            Månadslista
+            <select name="m" defaultValue={shownMonth.slice(5)} aria-label="Månad">
+              {MONTH_NAMES.map((name, i) => (
+                <option key={name} value={String(i + 1).padStart(2, "0")}>{name}</option>
+              ))}
+            </select>
           </label>
+          <select name="y" defaultValue={shownMonth.slice(0, 4)} aria-label="År">
+            {yearOptions.map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </select>
           <button type="submit">Visa</button>
         </form>
         {hasSomethingToPrint && <PrintButton />}
@@ -68,9 +96,13 @@ export default async function Page({
           <p className="notice err">Inga koder finns för {month}.</p>
         ) : (
           <section className="month-sheet">
+            <nav className="month-nav noprint" aria-label="Byt månad">
+              <Link href={`/?month=${shiftMonth(month, -1)}`}>‹ Föregående månad</Link>
+              <Link href={`/?month=${shiftMonth(month, 1)}`}>Nästa månad ›</Link>
+            </nav>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="ws-logo" src={kthLogo.src} alt="KTH" />
-            <h2>Gäst-Wi-Fi {month}</h2>
+            <h2>Gäst-Wi-Fi {MONTH_NAMES[Number(month.slice(5)) - 1]} {month.slice(0, 4)}</h2>
             <p className="sub-month">Nätverk {NETWORK} · användarnamn {USERNAME}</p>
             <table className="list">
               <thead>

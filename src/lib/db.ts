@@ -87,6 +87,11 @@ export function stats(): { count: number; first: string | null; last: string | n
   return r;
 }
 
+/** Åren som har minst en kod, stigande. */
+export function years(): string[] {
+  return (db().prepare("SELECT DISTINCT substr(date, 1, 4) AS y FROM wifi_code ORDER BY y").all() as { y: string }[]).map((r) => r.y);
+}
+
 export function recentImports(limit = 10): ImportLogRow[] {
   const rows = db()
     .prepare("SELECT id, at, by, filename, rows, first_date, last_date FROM import_log ORDER BY id DESC LIMIT ?")
