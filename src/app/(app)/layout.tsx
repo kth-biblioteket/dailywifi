@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/app-shell";
 import { BASE_PATH } from "@/lib/http";
-import { canUpload, getCurrentUser } from "@/lib/session";
+import { ROLE_LABEL } from "@/lib/roles";
+import { getCurrentUser, userRole } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -8,9 +9,11 @@ export const dynamic = "force-dynamic";
 // sidorna skickar själva vidare till inloggningen.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
-  if (!user) return <>{children}</>;
+  const role = user ? userRole(user) : null;
+  // Utan session, eller utan roll, renderas sidan utan meny.
+  if (!user || !role) return <>{children}</>;
   return (
-    <AppShell userName={user.name || user.email} canUpload={canUpload(user)} logoutAction={`${BASE_PATH}/logout`}>
+    <AppShell userName={user.name || user.email} roleLabel={ROLE_LABEL[role]} canUpload={role === "admin"} logoutAction={`${BASE_PATH}/logout`}>
       {children}
     </AppShell>
   );

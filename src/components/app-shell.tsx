@@ -31,11 +31,13 @@ type NavItem = { href: string; label: string; icon: React.ReactNode; match: (pat
 /** Ljusblå meny till vänster med KTH:s logotyp, samma uppbyggnad som AdminShell i publicomtools. */
 export function AppShell({
   userName,
+  roleLabel,
   canUpload,
   logoutAction,
   children,
 }: {
   userName: string;
+  roleLabel: string;
   canUpload: boolean;
   /** Sökväg till utloggningen, inklusive basePath. */
   logoutAction: string;
@@ -82,6 +84,7 @@ export function AppShell({
         <span className="avatar" aria-hidden="true">{initials || "?"}</span>
         <span className="side-user-text">
           <span className="side-user-name">{userName}</span>
+          <span className="side-user-role">{roleLabel}</span>
           <form action={logoutAction} method="post">
             <button type="submit" className="linklike">Logga ut</button>
           </form>

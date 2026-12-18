@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
+import { roleOf, type Role } from "@/lib/roles";
 
 export const SESSION_COOKIE = "dailywifi_session";
 const SESSION_TTL_S = 60 * 60 * 12; // 12 timmar
@@ -10,6 +11,8 @@ export type SessionUser = {
   email: string;
   name: string;
   kthid: string | null;
+  /** Personens KTH-grupper som någon roll nämner (se roles.ts). */
+  groups?: string[];
 };
 
 function secret() {
@@ -19,7 +22,7 @@ function secret() {
 }
 
 export async function signSession(user: SessionUser) {
-  const jwt = await new SignJWT({ email: user.email, name: user.name, kthid: user.kthid })
+  const jwt = await new SignJWT({ email: user.email, name: user.name, kthid: user.kthid, groups: user.groups ?? [] })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.sub)
     .setIssuedAt()
@@ -48,18 +51,19 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
       email: String(payload.email ?? ""),
       name: String(payload.name ?? ""),
       kthid: payload.kthid ? String(payload.kthid) : null,
+      groups: Array.isArray(payload.groups) ? payload.groups.map(String) : [],
     };
   } catch {
     return null;
   }
 }
 
-/** Uppladdning: tom lista = alla inloggade KTH-användare. Annars matchas kthid, e-post eller sub. */
+/** Personens roll, eller null = ingen åtkomst. Avgörs vid varje request, så ändrade listor gäller direkt. */
+export function userRole(user: SessionUser): Role | null {
+  return roleOf(user);
+}
+
+/** Uppladdning kräver rollen admin. */
 export function canUpload(user: SessionUser): boolean {
-  const list = (process.env.UPLOAD_ALLOWED ?? "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (list.length === 0) return true;
-  return [user.kthid, user.email, user.sub].some((v) => v && list.includes(v.toLowerCase()));
+  return roleOf(user) === "admin";
 }

@@ -25,7 +25,7 @@ KTH_AUTH_JWKS_URL="http://localhost:9999/mrbs/.well-known/jwks.json"
 DEV_LOGIN=1
 ```
 
-`DEV_LOGIN=1` ger en inloggning utan KTH (användare "Utvecklare (lokal)"): öppna `/login` så hamnar du inloggad på utskriftssidan. Den fungerar bara när Next körs i utvecklingsläge (`npm run dev`), aldrig i produktionsbilden, även om variabeln skulle sättas där. Tomt `WIFI_ALLOWED_IPS` stänger av IP-spärren i utveckling; sätt en lista för att prova spärren (skicka då `X-Forwarded-For` med curl).
+`DEV_LOGIN=1` ger en inloggning utan KTH (användare "Utvecklare (lokal)"): öppna `/login` så hamnar du inloggad på utskriftssidan. Den fungerar bara när Next körs i utvecklingsläge (`npm run dev`), aldrig i produktionsbilden, även om variabeln skulle sättas där. `DEV_ROLE=utskrift` provar rollen utan uppladdning (standard är admin). Tomt `WIFI_ALLOWED_IPS` stänger av IP-spärren i utveckling; sätt en lista för att prova spärren (skicka då `X-Forwarded-For` med curl).
 
 Schemat skapas av appen själv (`PRAGMA user_version`); nya steg läggs sist i `MIGRATIONS` i `src/lib/db.ts`. Kräver Node 22.13 eller nyare.
 
@@ -40,6 +40,17 @@ openssl rand -base64 48
 ```
 
 Lägg resultatet i `dailywifi.env` på servern, utan citattecken och på en rad: `SESSION_SECRET=...`. Använd olika värden på ref och prod. Byts den loggas alla ut, vilket är ofarligt. `BASE_PATH` måste vara samma vid `docker build --build-arg BASE_PATH=/dailywifi` och vid körning.
+
+## Behörighet
+
+Som i publicomtools: roller från e-postlistor och KTH-grupper, och högsta rollen gäller. Den som är inloggad men saknar roll hamnar på `/forbidden`.
+
+| Roll | Får | Variabler i `dailywifi.env` |
+|---|---|---|
+| admin | se, skriva ut och ladda upp koder | `ADMIN_EMAILS`, `ADMIN_GROUPS` |
+| utskrift | se och skriva ut | `PRINT_EMAILS`, `PRINT_GROUPS` |
+
+Grupperna kommer från `librarytools-auth`, som slår upp dem i ldap-api vid inloggning (dess `LDAP_API_URL`, `LDAP_API_KEY` och `LDAP_GROUP_PREFIXES`). `pa.…`-grupper matchar som prefix, så `pa.anstallda.T.TR` är hela biblioteket. Kiosk-API:et påverkas inte: det styrs bara av `WIFI_ALLOWED_IPS`.
 
 ## CI och driftsättning
 

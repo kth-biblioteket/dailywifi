@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { recentImports, stats } from "@/lib/db";
-import { canUpload, getCurrentUser } from "@/lib/session";
+import { canUpload, getCurrentUser, userRole } from "@/lib/session";
 import { PageHeader } from "@/components/shell";
 import UploadForm from "./upload-form";
 
@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function UploadPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/upload");
+  if (!userRole(user)) redirect("/forbidden");
 
   if (!canUpload(user)) {
     return (

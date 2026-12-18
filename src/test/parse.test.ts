@@ -92,3 +92,52 @@ test("de två formaten kan inte blandas upp: rad utan datum ger fel", () => {
   assert.equal(r.errors.length, 1);
   assert.match(r.errors[0], /inget datum/);
 });
+
+// --- roller (som publicomtools) ---
+import { roleOf, relevantGroups, groupMatches } from "../lib/roles";
+
+function withEnv(env: Record<string, string>, fn: () => void) {
+  const keys = ["ADMIN_EMAILS", "ADMIN_GROUPS", "PRINT_EMAILS", "PRINT_GROUPS", "DEV_LOGIN"];
+  const old = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  for (const k of keys) delete process.env[k];
+  Object.assign(process.env, env);
+  try { fn(); } finally {
+    for (const k of keys) { if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k]; }
+  }
+}
+
+test("roller: ingen lista = ingen åtkomst", () => {
+  withEnv({}, () => assert.equal(roleOf({ email: "a@kth.se" }), null));
+});
+
+test("roller: e-post, skiftlägesokänsligt, högsta rollen gäller", () => {
+  withEnv({ ADMIN_EMAILS: "Anna@kth.se", PRINT_EMAILS: "anna@kth.se, bo@kth.se" }, () => {
+    assert.equal(roleOf({ email: "anna@KTH.se" }), "admin");
+    assert.equal(roleOf({ email: "bo@kth.se" }), "utskrift");
+    assert.equal(roleOf({ email: "cia@kth.se" }), null);
+  });
+});
+
+test("roller: pa.-grupper matchar som prefix, andra exakt", () => {
+  assert.equal(groupMatches("pa.anstallda.T.TR", ["pa.anstallda.T.TRAB"]), true);
+  assert.equal(groupMatches("pa.anstallda.T.TR", ["pa.anstallda.T.XX"]), false);
+  assert.equal(groupMatches("app.bib.wifi", ["APP.bib.wifi"]), true);
+  assert.equal(groupMatches("app.bib.wifi", ["app.bib.wifi.extra"]), false);
+  withEnv({ PRINT_GROUPS: "pa.anstallda.T.TR", ADMIN_GROUPS: "app.bib.wifi" }, () => {
+    assert.equal(roleOf({ email: "x@kth.se", groups: ["pa.anstallda.T.TRAB"] }), "utskrift");
+    assert.equal(roleOf({ email: "x@kth.se", groups: ["app.bib.wifi"] }), "admin");
+    assert.deepEqual(relevantGroups(["pa.anstallda.T.TRAB", "irrelevant", "app.bib.wifi"]), ["pa.anstallda.T.TRAB", "app.bib.wifi"]);
+    assert.deepEqual(relevantGroups("inte en lista"), []);
+  });
+});
+
+test("roller: dev-läge ger admin bara utanför produktion", () => {
+  const nodeEnv = process.env.NODE_ENV;
+  withEnv({ DEV_LOGIN: "1" }, () => {
+    (process.env as Record<string, string>).NODE_ENV = "development";
+    assert.equal(roleOf({ email: "x@kth.se" }), "admin");
+    (process.env as Record<string, string>).NODE_ENV = "production";
+    assert.equal(roleOf({ email: "x@kth.se" }), null);
+  });
+  (process.env as Record<string, string | undefined>).NODE_ENV = nodeEnv;
+});

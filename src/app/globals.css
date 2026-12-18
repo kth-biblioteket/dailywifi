@@ -48,6 +48,7 @@ code { background: var(--kth-light-blue); color: var(--kth-navy); padding: 1px 6
 .side-user { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-top: 1px solid rgba(0, 0, 97, .15); }
 .avatar { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--kth-blue); color: #fff; font-size: 12px; font-weight: 800; }
 .side-user-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; font-size: 13.5px; color: var(--kth-navy); }
+.side-user-role { font-size: 12px; color: var(--muted, #5a6470); }
 .side-user-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side-user form { margin: 0; }
 .ico { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

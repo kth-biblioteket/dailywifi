@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCode, listMonth, years as dbYears } from "@/lib/db";
 import { isValidDate } from "@/lib/parse";
 import { todayStockholm } from "@/lib/dates";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, userRole } from "@/lib/session";
 import { PageHeader } from "@/components/shell";
 import WifiSheet from "@/components/wifi-sheet";
 import kthLogo from "@/components/kth-logo-blue.svg";
@@ -44,6 +44,7 @@ export default async function Page({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (!userRole(user)) redirect("/forbidden");
 
   const sp = await searchParams;
   const today = todayStockholm();

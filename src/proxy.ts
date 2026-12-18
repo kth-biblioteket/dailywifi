@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify, createRemoteJWKSet, SignJWT } from "jose";
 import { publicHost, publicUrl } from "@/lib/http";
+import { relevantGroups } from "@/lib/roles";
 
 // Byter den kortlivade kth_identity-cookien från librarytools-auth mot appens
 // egen sessionscookie. Samma mönster som bookingtools/src/proxy.ts.
@@ -44,6 +45,8 @@ export async function proxy(request: NextRequest) {
       email: String(payload.email ?? ""),
       name: String(payload.name ?? ""),
       kthid: payload.kthid ? String(payload.kthid) : null,
+      // Bara de grupper som någon roll nämner, så att cookien förblir liten.
+      groups: relevantGroups(payload.groups),
     })
       .setProtectedHeader({ alg: "HS256" })
       .setSubject(String(payload.sub))
