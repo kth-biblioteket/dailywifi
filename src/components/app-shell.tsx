@@ -64,8 +64,8 @@ export function AppShell({
   const sidebar = (
     <div className="side-inner">
       <div className="side-brand">
-        <Link href="/" onClick={() => setOpen(false)} aria-label="Gäst-wifi, startsidan">
-          <Brand sub="Dagens wifi-kod" />
+        <Link href="/" onClick={() => setOpen(false)} aria-label="Gäst-Wi-Fi, startsidan">
+          <Brand sub="Dagens Wi-Fi-kod" />
         </Link>
       </div>
       <nav className="side-nav" aria-label="Huvudmeny">
@@ -111,7 +111,7 @@ export function AppShell({
 
       <div className="app-main">
         <header className="mobilebar noprint">
-          <Link href="/" aria-label="Gäst-wifi, startsidan"><Brand /></Link>
+          <Link href="/" aria-label="Gäst-Wi-Fi, startsidan"><Brand /></Link>
           <button type="button" aria-label="Meny" className="menu-btn" onClick={() => setOpen(true)}>
             <MenuIcon />
           </button>

@@ -11,7 +11,7 @@ export default async function LoginError({ searchParams }: { searchParams: Promi
       ? "Inloggningen tog för lång tid eller cookies blockerades. Försök igen."
       : error
         ? "Inloggningen misslyckades. Försök igen."
-        : "Du behöver logga in för att se gäst-wifi-koden.";
+        : "Du behöver logga in för att se Gäst-Wi-Fi-koden.";
   return (
     <div className="signin">
       <KthPattern className="hero-pattern" />

@@ -9,7 +9,7 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: "Gäst-wifi – KTH Biblioteket",
+  title: "Gäst-Wi-Fi – KTH Biblioteket",
   robots: { index: false, follow: false },
 };
 

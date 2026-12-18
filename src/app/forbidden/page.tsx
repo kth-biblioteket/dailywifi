@@ -15,7 +15,7 @@ export default async function Forbidden() {
         <Brand />
         <h1>Ingen behörighet</h1>
         <p>
-          {user ? `${user.name || user.email} har` : "Du har"} inte behörighet att se gäst-wifi-koden. Kontakta bibliotekets IT
+          {user ? `${user.name || user.email} har` : "Du har"} inte behörighet att se Gäst-Wi-Fi-koden. Kontakta bibliotekets IT
           om du behöver åtkomst.
         </p>
         <form action={`${BASE_PATH}/logout`} method="post">

@@ -63,7 +63,7 @@ export default async function Page({
 
   return (
     <>
-      <PageHeader title="Gäst-wifi" lead={`Dagens kod till gästnätet ${NETWORK}. Välj en annan dag eller en månadslista och skriv ut.`} />
+      <PageHeader title="Gäst-Wi-Fi" lead={`Dagens kod till gästnätet ${NETWORK}. Välj en annan dag eller en månadslista och skriv ut.`} />
 
       <div className="controls noprint">
         <form className="inline" method="get">

@@ -2,7 +2,7 @@ import { KthPattern } from "./kth-pattern";
 import kthLogo from "./kth-logo-blue.svg";
 
 /** KTH-logotyp med avdelare, samma uppbyggnad som i PubLiAdmin. */
-export function Brand({ product = "Gäst-wifi", sub }: { product?: string; sub?: string }) {
+export function Brand({ product = "Gäst-Wi-Fi", sub }: { product?: string; sub?: string }) {
   return (
     <span className="brand">
       {/* eslint-disable-next-line @next/next/no-img-element */}
