@@ -54,7 +54,9 @@ code { background: var(--kth-light-blue); color: var(--kth-navy); padding: 1px 6
 .ico { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.app-content { flex: 1; width: 100%; max-width: 1276px; padding: 0 clamp(16px, 4vw, 48px) 56px; }
+.app-content { flex: 1; width: 100%; padding: 0 clamp(16px, 4vw, 48px) 56px; }
+/* Sidhuvudet går kant i kant som i publicomtools; resten av innehållet begränsas i bredd. */
+.app-content > :not(.hero) { max-width: 1276px; }
 .mobilebar { display: none; }
 .mobilebar a { text-decoration: none; }
 .menu-btn { height: 44px; width: 44px; padding: 0; justify-content: center; background: transparent; border: 0; color: var(--kth-navy); }
