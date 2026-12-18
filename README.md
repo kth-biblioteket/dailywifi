@@ -50,6 +50,8 @@ Som i publicomtools: roller från e-postlistor och KTH-grupper, och högsta roll
 | admin | se, skriva ut och ladda upp koder | `ADMIN_EMAILS`, `ADMIN_GROUPS` |
 | utskrift | se och skriva ut | `PRINT_EMAILS`, `PRINT_GROUPS` |
 
+Flera värden skrivs på en rad med komma emellan, till exempel `ADMIN_EMAILS=anna@kth.se,bo@kth.se` och `PRINT_GROUPS=pa.anstallda.T.TR,app.bibliotek.wifi`. Mellanslag runt kommatecknen gör inget, och e-post matchas utan hänsyn till versaler.
+
 Grupperna kommer från `librarytools-auth`, som slår upp dem i ldap-api vid inloggning (dess `LDAP_API_URL`, `LDAP_API_KEY` och `LDAP_GROUP_PREFIXES`). `pa.…`-grupper matchar som prefix, så `pa.anstallda.T.TR` är hela biblioteket. Kiosk-API:et påverkas inte: det styrs bara av `WIFI_ALLOWED_IPS`.
 
 ## CI och driftsättning
