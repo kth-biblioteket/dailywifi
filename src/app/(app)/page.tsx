@@ -30,6 +30,13 @@ const MONTH_NAMES = Array.from({ length: 12 }, (_, i) => {
   return name.charAt(0).toUpperCase() + name.slice(1);
 });
 
+/** Flyttar ett datum (ÅÅÅÅ-MM-DD) n dagar framåt eller bakåt. */
+function shiftDay(date: string, n: number) {
+  const d = new Date(date + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
 /** Flyttar en månad (ÅÅÅÅ-MM) n steg framåt eller bakåt. */
 function shiftMonth(month: string, n: number) {
   const [y, m] = month.split("-").map(Number);
@@ -56,7 +63,6 @@ export default async function Page({
 
   const rows = month ? listMonth(month) : [];
   const single = month ? null : getCode(date);
-  const hasSomethingToPrint = month ? rows.length > 0 : !!single;
   // Rullgardinerna visar vald månad, annars dagens. Åren är de som har koder, plus det valda året.
   const shownMonth = month ?? date.slice(0, 7);
   const yearOptions = [...new Set([...dbYears(), shownMonth.slice(0, 4)])].sort();
@@ -89,7 +95,6 @@ export default async function Page({
           </select>
           <button type="submit">Visa</button>
         </form>
-        {hasSomethingToPrint && <PrintButton />}
       </div>
 
       {month ? (
@@ -99,7 +104,8 @@ export default async function Page({
           <section className="month-sheet">
             <nav className="month-nav noprint" aria-label="Byt månad">
               <Link href={`/?month=${shiftMonth(month, -1)}`}>‹ Föregående månad</Link>
-              <Link href={`/?month=${shiftMonth(month, 1)}`}>Nästa månad ›</Link>
+              <PrintButton />
+              <Link className="next" href={`/?month=${shiftMonth(month, 1)}`}>Nästa månad ›</Link>
             </nav>
             <div className="month-card">
               <header className="month-head">
@@ -123,17 +129,26 @@ export default async function Page({
             </div>
           </section>
         )
-      ) : single ? (
-        <WifiSheet
-          dateSv={longDate(date, "sv-SE")}
-          dateEn={longDate(date, "en-GB")}
-          network={NETWORK}
-          username={USERNAME}
-          code={single.code}
-          layout={sp.layout}
-        />
       ) : (
-        <p className="notice err">Ingen kod finns för {date}.</p>
+        <>
+          <nav className="day-nav noprint" aria-label="Byt dag">
+            <Link href={`/?date=${shiftDay(date, -1)}`}>‹ Föregående dag</Link>
+            {single ? <PrintButton /> : <span />}
+            <Link className="next" href={`/?date=${shiftDay(date, 1)}`}>Nästa dag ›</Link>
+          </nav>
+          {single ? (
+            <WifiSheet
+              dateSv={longDate(date, "sv-SE")}
+              dateEn={longDate(date, "en-GB")}
+              network={NETWORK}
+              username={USERNAME}
+              code={single.code}
+              layout={sp.layout}
+            />
+          ) : (
+            <p className="notice err">Ingen kod finns för {date}.</p>
+          )}
+        </>
       )}
     </>
   );

@@ -189,7 +189,9 @@ table.list td.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, mono
 .ws.land .value { font-size: calc(92 * var(--s)); margin-top: calc(4 * var(--s)); }
 
 /* Månadslistan: samma vita utseende, logotypen centrerad överst */
-.month-nav { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14.5px; }
+.month-nav, .day-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 12px; font-size: 14.5px; }
+.month-nav .next, .day-nav .next { justify-self: end; }
+.month-nav button, .day-nav button { height: 34px; padding: 0 16px; font-size: 14px; }
 /* På skärmen ett vänsterställt kort på samma kant som kontrollerna; utskriften är centrerad (se @media print). */
 .month-sheet { max-width: 720px; padding: 0 0 48px; }
 .month-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
@@ -199,7 +201,7 @@ table.list td.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, mono
 .month-head p.sub-month { margin: 0; color: var(--kth-blue); font-weight: 600; font-size: 14.5px; }
 .month-card table.list { max-width: none; border: 0; border-radius: 0; }
 .month-card table.list td, .month-card table.list th { padding-left: 24px; padding-right: 24px; }
-.controls > button:last-child { margin-left: auto; }
+.day-nav { width: min(100%, 620px); }
 @media (max-width: 640px) {
   .month-card table.list { display: table; white-space: normal; }
   .month-head { padding: 16px; gap: 14px; }
