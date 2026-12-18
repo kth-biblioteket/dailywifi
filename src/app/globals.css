@@ -189,11 +189,24 @@ table.list td.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, mono
 .ws.land .value { font-size: calc(92 * var(--s)); margin-top: calc(4 * var(--s)); }
 
 /* Månadslistan: samma vita utseende, logotypen centrerad överst */
-.month-nav { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 14.5px; }
-.month-sheet { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
-.month-sheet .ws-logo { height: 90px; margin: 0 auto 20px; }
-.month-sheet h2 { text-align: center; font-size: 30px; font-weight: 800; margin: 0 0 4px; }
-.month-sheet p.sub-month { text-align: center; margin: 0 0 20px; color: var(--kth-blue); font-weight: 600; }
+.month-nav { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14.5px; }
+/* På skärmen ett vänsterställt kort på samma kant som kontrollerna; utskriften är centrerad (se @media print). */
+.month-sheet { max-width: 720px; padding: 0 0 48px; }
+.month-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
+.month-head { display: flex; align-items: center; gap: 18px; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+.month-head .ws-logo { height: 56px; width: auto; flex-shrink: 0; }
+.month-head h2 { margin: 0 0 2px; font-size: 24px; font-weight: 800; color: var(--kth-navy); line-height: 1.2; }
+.month-head p.sub-month { margin: 0; color: var(--kth-blue); font-weight: 600; font-size: 14.5px; }
+.month-card table.list { max-width: none; border: 0; border-radius: 0; }
+.month-card table.list td, .month-card table.list th { padding-left: 24px; padding-right: 24px; }
+.controls > button:last-child { margin-left: auto; }
+@media (max-width: 640px) {
+  .month-card table.list { display: table; white-space: normal; }
+  .month-head { padding: 16px; gap: 14px; }
+  .month-head .ws-logo { height: 48px; }
+  .month-head h2 { font-size: 20px; }
+  .month-card table.list td, .month-card table.list th { padding-left: 16px; padding-right: 16px; }
+}
 
 @media print {
   /* A4 stående, 8 mm marginal: ytan är 194 × 281 mm. Fasta mått, eftersom 100vh inte är pålitligt i utskrift. */
@@ -207,9 +220,11 @@ table.list td.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, mono
   table.list { border: 0; max-width: none; }
   .h-section { margin-top: 0; }
   .month-sheet { padding: 0; max-width: none; }
-  .month-sheet .ws-logo { height: 64px; margin-bottom: 8px; }
-  .month-sheet h2 { font-size: 24px; }
-  .month-sheet p.sub-month { margin-bottom: 10px; }
+  .month-card { border: 0; border-radius: 0; }
+  .month-head { flex-direction: column; justify-content: center; text-align: center; gap: 0; padding: 0 0 10px; border: 0; }
+  .month-head .ws-logo { height: 64px; margin: 0 auto 8px; }
+  .month-head h2 { font-size: 24px; }
   .month-sheet table.list { font-size: 13px; }
   .month-sheet table.list th, .month-sheet table.list td { padding: 2px 14px; }
+  .month-card table.list td, .month-card table.list th { padding: 2px 14px; }
 }

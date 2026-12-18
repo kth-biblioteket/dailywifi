@@ -101,20 +101,26 @@ export default async function Page({
               <Link href={`/?month=${shiftMonth(month, -1)}`}>‹ Föregående månad</Link>
               <Link href={`/?month=${shiftMonth(month, 1)}`}>Nästa månad ›</Link>
             </nav>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="ws-logo" src={kthLogo.src} alt="KTH" />
-            <h2>Gäst-Wi-Fi {MONTH_NAMES[Number(month.slice(5)) - 1]} {month.slice(0, 4)}</h2>
-            <p className="sub-month">Nätverk {NETWORK} · användarnamn {USERNAME}</p>
-            <table className="list">
-              <thead>
-                <tr><th>Datum</th><th>Lösenord</th></tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.date}><td>{r.date}</td><td className="code">{r.code}</td></tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="month-card">
+              <header className="month-head">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="ws-logo" src={kthLogo.src} alt="KTH" />
+                <div>
+                  <h2>Gäst-Wi-Fi {MONTH_NAMES[Number(month.slice(5)) - 1]} {month.slice(0, 4)}</h2>
+                  <p className="sub-month">Nätverk {NETWORK} · användarnamn {USERNAME}</p>
+                </div>
+              </header>
+              <table className="list">
+                <thead>
+                  <tr><th>Datum</th><th>Lösenord</th></tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.date}><td>{r.date}</td><td className="code">{r.code}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         )
       ) : single ? (
