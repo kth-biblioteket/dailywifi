@@ -31,7 +31,15 @@ Schemat skapas av appen själv (`PRAGMA user_version`); nya steg läggs sist i `
 
 ## Drift
 
-Se `docker-compose.yml` och `dailywifi.env.example`. `BASE_PATH` måste vara samma vid `docker build --build-arg BASE_PATH=/dailywifi` och vid körning.
+Se `docker-compose.yml` och `dailywifi.env.example`.
+
+Skapa `SESSION_SECRET` (signerar sessionscookien, minst 32 tecken) med:
+
+```bash
+openssl rand -base64 48
+```
+
+Lägg resultatet i `dailywifi.env` på servern, utan citattecken och på en rad: `SESSION_SECRET=...`. Använd olika värden på ref och prod. Byts den loggas alla ut, vilket är ofarligt. `BASE_PATH` måste vara samma vid `docker build --build-arg BASE_PATH=/dailywifi` och vid körning.
 
 ## CI och driftsättning
 
